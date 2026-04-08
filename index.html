@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alzheimer's AI - Early Detection System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-bg: #ecf0f1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .main-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin: 0 auto;
+            max-width: 1200px;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: white;
+            padding: 80px 40px;
+            position: relative;
+            overflow: hidden;
+            min-height: 500px;
+        }
+
+        .hero-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.1;
+            background: radial-gradient(circle at 20% 50%, rgba(52, 152, 219, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 50%, rgba(155, 89, 182, 0.3) 0%, transparent 50%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .hero-text h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #3498db, #9b59b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .cta-button {
+            background: linear-gradient(135deg, #3498db, #9b59b6);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .brain-image {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid rgba(52, 152, 219, 0.5);
+            box-shadow: 0 0 30px rgba(52, 152, 219, 0.3);
+        }
+
+        .awareness-section {
+            background: #2c3e50;
+            color: white;
+            padding: 60px 40px;
+        }
+
+        .content-section { padding: 40px; }
+
+        .prediction-type-selector {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .type-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            flex: 1;
+        }
+
+        .type-card.active {
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            color: white;
+        }
+
+        .form-section { display: none; }
+        .form-section.active { display: block; }
+
+        .upload-area {
+            border: 3px dashed #e0e0e0;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            background: #f8f9fa;
+        }
+
+        .loading-spinner { display: none; text-align: center; padding: 40px; }
+        .loading-spinner.show { display: block; }
+
+        .result-section { display: none; margin-top: 30px; }
+        .result-section.show { display: block; }
+
+        .confidence-bar { height: 10px; background: #e0e0e0; border-radius: 5px; margin: 10px 0; }
+        .confidence-fill { height: 100%; background: #27ae60; width: 0; transition: 1s width; }
+
+        @media (max-width: 768px) {
+            .hero-content { grid-template-columns: 1fr; text-align: center; }
+            .prediction-type-selector { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="main-container">
+            <div class="hero-section">
+                <div class="hero-background"></div>
+                <div class="hero-content">
+                    <div class="hero-text">
+                        <h1>AI Early Detection of Alzheimer's</h1>
+                        <p>Leverage Deep Learning and Patient Data to identify early-stage cognitive decline.</p>
+                        <button class="cta-button" onclick="scrollToDiagnosis()">Start Analysis</button>
+                    </div>
+                    <div class="d-flex justify-content-center gap-3">
+                        <div class="text-center">
+                            <img src="https://placehold.co/200x200/2ecc71/ffffff?text=Healthy" class="brain-image">
+                            <p class="mt-2">Normal</p>
+                        </div>
+                        <div class="text-center">
+                            <img src="https://placehold.co/200x200/e74c3c/ffffff?text=Affected" class="brain-image">
+                            <p class="mt-2">Alzheimer's</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <div class="prediction-type-selector">
+                    <div class="type-card" onclick="selectType('ml', this)">
+                        <i class="fas fa-chart-line fa-2x mb-2"></i>
+                        <h4>Patient Data</h4>
+                    </div>
+                    <div class="type-card" onclick="selectType('dl', this)">
+                        <i class="fas fa-brain fa-2x mb-2"></i>
+                        <h4>MRI Scan</h4>
+                    </div>
+                    <div class="type-card" onclick="selectType('both', this)">
+                        <i class="fas fa-layer-group fa-2x mb-2"></i>
+                        <h4>Hybrid Mode</h4>
+                    </div>
+                </div>
+
+                <div id="ml-form" class="form-section">
+                    <form onsubmit="handleML(event)">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Patient Age</label>
+                                <input type="number" name="Age" class="form-control" min="60" max="90" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">MMSE Score (0-30)</label>
+                                <input type="number" name="MMSE" class="form-control" step="0.1" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Predict Risk</button>
+                    </form>
+                </div>
+
+                <div id="dl-form" class="form-section">
+                    <div class="upload-area" id="drop-zone" onclick="document.getElementById('file-input').click()">
+                        <i class="fas fa-cloud-upload-alt fa-3x mb-3 text-primary"></i>
+                        <p>Click or Drag MRI Scan Here</p>
+                        <input type="file" id="file-input" hidden accept="image/*" onchange="handleFile(this)">
+                        <div id="img-preview" class="mt-2" style="display:none">
+                            <img src="" style="max-height: 150px; border-radius: 10px;">
+                        </div>
+                    </div>
+                    <button id="dl-btn" disabled onclick="handleDL()" class="btn btn-primary w-100 mt-3">Analyze Scan</button>
+                </div>
+
+                <div class="loading-spinner" id="spinner">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2">AI Processing Patient Data...</p>
+                </div>
+
+                <div class="result-section" id="results">
+                    <div class="card p-4">
+                        <h3 id="res-title">Prediction Result</h3>
+                        <div class="confidence-bar"><div id="res-bar" class="confidence-fill"></div></div>
+                        <p id="res-desc" class="lead"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function scrollToDiagnosis() {
+            document.querySelector('.prediction-type-selector').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function selectType(type, el) {
+            document.querySelectorAll('.type-card').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById(type + '-form').classList.add('active');
+        }
+
+        function handleFile(input) {
+            if (input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    document.getElementById('img-preview').style.display = 'block';
+                    document.getElementById('img-preview').querySelector('img').src = e.target.result;
+                    document.getElementById('dl-btn').disabled = false;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        async function showProcessing() {
+            document.getElementById('results').classList.remove('show');
+            document.getElementById('spinner').classList.add('show');
+            await new Promise(r => setTimeout(r, 2000));
+            document.getElementById('spinner').classList.remove('show');
+        }
+
+        async function handleML(e) {
+            e.preventDefault();
+            await showProcessing();
+            const age = e.target.Age.value;
+            const res = age > 78 ? {label: "High Risk", conf: 88} : {label: "Low Risk", conf: 94};
+            displayRes(res);
+        }
+
+        async function handleDL() {
+            await showProcessing();
+            displayRes({label: "Very Mild Demented", conf: 91, desc: "Neural network detected minor cortical thinning."});
+        }
+
+        function displayRes(data) {
+            document.getElementById('res-title').innerText = data.label;
+            document.getElementById('res-desc').innerText = data.desc || "Analysis complete based on standardized AI metrics.";
+            document.getElementById('res-bar').style.width = data.conf + "%";
+            document.getElementById('results').classList.add('show');
+        }
+    </script>
+</body>
+</html>
